@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f6feb"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>ShopLedger – Multi-Business Finance Planner</title><style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--ink:#14213d;--mut:#667085;--line:#e4e7ec;--pri:#1f6feb;--good:#12805c;--bad:#c2410c;--c1:#1f6feb;--c2:#12a594;--c3:#f5a623;--c4:#8b5cf6;--c5:#e5484d;--c6:#64748b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1420;--card:#171f2e;--ink:#e8edf5;--mut:#98a2b3;--line:#2a3447;--pri:#5b9cff;--good:#3ecf9b;--bad:#ff9a62}}
+:root[data-theme="dark"]{--bg:#0e1420;--card:#171f2e;--ink:#e8edf5;--mut:#98a2b3;--line:#2a3447;--pri:#5b9cff;--good:#3ecf9b;--bad:#ff9a62}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px}.sub{color:var(--mut);font-size:13px;margin:2px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.g{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0}
+button{cursor:pointer;background:var(--pri);color:#fff;border-color:transparent;font-weight:600}button.s{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
+.k{font-size:12px;color:var(--mut)}.v{font-size:24px;font-weight:700;margin-top:2px}.good{color:var(--good)}.bad{color:var(--bad)}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:3px 6px 3px 12px;margin:0 6px 6px 0;font-size:13px}.chip b{cursor:pointer;color:var(--mut);padding:0 4px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+svg{width:100%;height:auto;display:block}.r{fill:var(--c2)}.x{fill:var(--c5)}.leg{display:flex;flex-direction:column;gap:5px;font-size:13px;flex:1;min-width:170px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.plan{border-left:4px solid var(--pri)}ul{margin:6px 0 0;padding-left:18px}li{margin:4px 0}
+#out{white-space:pre-wrap;margin-top:12px;line-height:1.65}.note{font-size:12px;color:var(--mut)}
+</style></head><body><div class="w">
+<div class="top"><div><h1>ShopLedger</h1><p class="sub">Expenses, profit, tax and next-month cash plan for all your shops in one place</p></div>
+<div class="row"><label class="f">Year<select id="yr"></select></label><label class="f">Business<select id="sel"></select></label></div></div>
+
+<div class="card"><h2>1 · Your country and tax</h2><div class="row">
+<label class="f">Country<select id="co"></select></label><label class="f">Region / state<input id="rg" placeholder="e.g. Kerala, Dubai, Texas"></label>
+<label class="f">Currency code<input id="cu" size="5" maxlength="3"></label><label class="f">VAT / sales tax %<input id="vt" type="number" step="0.1" style="width:90px"></label>
+<label class="f">Profit tax %<input id="cp" type="number" step="0.1" style="width:90px"></label><label class="f">Tax-free profit up to, per year<input id="th" type="number" style="width:130px"></label></div>
+<p class="note" style="margin:8px 0 0">Rates are typical standard rates to get you started. Local rules, slabs and regional taxes differ, so edit the boxes to match your accountant's numbers.</p></div>
+
+<div class="card"><h2>2 · Your businesses</h2><div id="chips"></div><div class="row"><label class="f">Add a shop or business<input id="nb" placeholder="e.g. Downtown Store"></label><button id="ab" class="s">Add</button></div></div>
+
+<div id="dash"></div>
+
+<div class="card"><h2>Partners and profit sharing</h2><p class="sub">Net profit, minus the manager's share, is split between partners by these percentages.</p><div class="row" style="margin-top:10px"><label class="f">Business<select id="pb"></select></label><label class="f">Manager share % of net profit<input id="pm" type="number" step="0.1" style="width:110px"></label></div><div id="pl" style="margin-top:10px"></div><div class="row"><label class="f">Partner name<input id="pn"></label><label class="f">Share %<input id="pp" type="number" step="0.01" style="width:90px"></label><button id="pa" class="s">Add partner</button></div></div>
+
+<div class="card"><h2>3 · Add income or expense</h2><div class="row">
+<label class="f">Business<select id="eb"></select></label><label class="f">Type<select id="et"><option value="e">Expense</option><option value="i">Income (sales)</option></select></label>
+<label class="f">Category<select id="ec"></select></label><label class="f">Month<input id="em" type="month"></label>
+<label class="f">Day (optional)<input id="ed" type="number" min="1" max="31" style="width:80px"></label><label class="f">Paid by<select id="ep"><option value="">—</option><option value="cash">Cash</option><option value="card">Card / bank</option></select></label><label class="f">Remark<input id="en" maxlength="60" style="width:150px"></label><label class="f">Amount<input id="ea" type="number" min="0" style="width:120px"></label><button id="ad">Add entry</button><button id="fr" class="s">Clear all data</button></div>
+<div class="tw" style="margin-top:12px" id="log"></div></div>
+
+<div class="card"><h2>4 · Upload files (up to 12 at a time)</h2><p class="sub">Choose up to 12 spreadsheets (.csv, .xlsx, .xls) or documents (.pdf, .docx, .txt, photos of bills). Each file gets its own space below with its own column check and Import button. Documents are read by AI, so check the rows first. Uploading a file with the same name again replaces what that file added before.</p>
+<div class="row" style="margin-top:10px"><input id="fl" type="file" multiple accept=".csv,.tsv,.xlsx,.xls,.pdf,.docx,.txt,.png,.jpg,.jpeg,.webp"><span id="fcount" class="note">0 / 12 files</span><label class="f" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:13px"><input type="checkbox" id="fresh"> Replace all my current data on the next import</label><button id="ia" class="s">Import all ready files</button></div><div id="fm"></div><div id="files" class="g g2" style="margin-top:12px"></div></div>
+
+<div class="card plan"><h2>5 · AI money advisor</h2><p class="sub">Get a plain explanation of where your money goes and how much to keep for next month, in your language.</p>
+<div class="row" style="margin-top:10px"><label class="f">Language<select id="lg"></select></label><label class="f" style="flex:1;min-width:200px">Ask something (optional)<input id="q" placeholder="e.g. Can I open a new shop next quarter?"></label><button id="ex">Explain my finances</button></div>
+<div id="out" dir="auto"></div><p class="note">AI explanations are guidance based on your entries, not tax or legal advice.</p></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CO=[["India","INR",18,25],["United Arab Emirates","AED",5,9,375000],["Saudi Arabia","SAR",15,20],["Qatar","QAR",0,10],["Oman","OMR",5,15],["Bahrain","BHD",10,0],["Kuwait","KWD",0,15],["United States","USD",7,21],["Canada","CAD",5,15],["United Kingdom","GBP",20,25],["Germany","EUR",19,30],["France","EUR",20,25],["Spain","EUR",21,25],["Australia","AUD",10,30],["Singapore","SGD",9,17],["Malaysia","MYR",8,24],["Indonesia","IDR",11,22],["Japan","JPY",10,23],["China","CNY",13,25],["Pakistan","PKR",18,29],["Bangladesh","BDT",15,27],["Sri Lanka","LKR",18,30],["Nepal","NPR",13,25],["South Africa","ZAR",15,27],["Nigeria","NGN",7.5,30],["Kenya","KES",16,30],["Egypt","EGP",14,22.5],["Turkey","TRY",20,25],["Brazil","BRL",17,34],["Mexico","MXN",16,30],["Other","USD",0,0]];
+const LG=["English","Malayalam (മലയാളം)","Hindi (हिन्दी)","Arabic (العربية)","Tamil (தமிழ்)","Telugu (తెలుగు)","Kannada (ಕನ್ನಡ)","Urdu (اردو)","Bengali (বাংলা)","Spanish (Español)","French (Français)","German (Deutsch)","Portuguese (Português)","Indonesian (Bahasa)","Chinese (中文)","Japanese (日本語)"];
+const XC=["Rent","Salaries","Stock / Inventory","Utilities","Marketing","Transport","Repairs","Household","Cleaning","Staff food","Room rent","Stationery","Card charges","Admin","Insurance","Loan / Interest","Other"],IC=["Sales","Other income"];
+const NOW=new Date(),CY=NOW.getFullYear();
+function seed(){return{v:2,co:"United Arab Emirates",rg:"",cu:"AED",vt:5,cp:9,th:375000,biz:["My Business"],ent:[],days:[],pt:{},year:CY,sel:"all",mon:null,nid:1,demo:false}}
+let S=(()=>{try{const j=JSON.parse(localStorage.getItem("sl2"));if(j&&j.ent)return j}catch(e){}return seed()})();
+const save=()=>{try{localStorage.setItem("sl2",JSON.stringify(S))}catch(e){}};
+function fmt(n){try{return new Intl.NumberFormat(undefined,{style:"currency",currency:S.cu||"USD",maximumFractionDigits:0}).format(n)}catch(e){return(S.cu||"")+" "+Math.round(n)}}
+const cl=n=>n>=0?"good":"bad",sum=a=>a.reduce((x,y)=>x+y,0);
+function calc(){const rev=Array(12).fill(0),exp=Array(12).fill(0),stk=Array(12).fill(0),cat={},bz={},bzm={};
+for(const e of S.ent){if(+e.m.slice(0,4)!==S.year)continue;if(S.sel!=="all"&&e.b!==S.sel)continue;const m=+e.m.slice(5,7)-1,z=bz[e.b]=bz[e.b]||{r:0,x:0},y=bzm[e.b]=bzm[e.b]||{r:Array(12).fill(0),x:Array(12).fill(0)};
+if(e.t==="i"){rev[m]+=e.a;z.r+=e.a;y.r[m]+=e.a}else{exp[m]+=e.a;z.x+=e.a;y.x[m]+=e.a;cat[e.c]=(cat[e.c]||0)+e.a;if(e.c==="Stock / Inventory")stk[m]+=e.a}}
+return{rev,exp,stk,cat,bz,bzm}}
+function bars(r,x){const mx=Math.max(1,...r,...x);let s='<svg viewBox="0 0 640 230" role="img" aria-label="Monthly income and expenses chart">';
+for(let i=0;i<12;i++){const X=18+i*51,a=r[i]/mx*190,b=x[i]/mx*190;s+=`<rect class="r" x="${X}" y="${200-a}" width="15" height="${a}" rx="3"/><rect class="x" x="${X+18}" y="${200-b}" width="15" height="${b}" rx="3"/><text x="${X+16}" y="219" text-anchor="middle" font-size="11" style="fill:var(--mut)">${MN[i]}</text>`}
+return s+'</svg>'}
+const CC=["--c1","--c2","--c3","--c4","--c5","--c6"];
+function donut(cat){let e=Object.entries(cat).sort((a,b)=>b[1]-a[1]);if(e.length>7){const r=e.slice(6);e=e.slice(0,6).concat([["Everything else ("+r.length+" items)",sum(r.map(x=>x[1]))]])}const t=sum(e.map(x=>x[1]));if(!t)return'<p class="note">No expenses yet.</p>';
+let acc=0,s='<svg viewBox="0 0 160 160" style="max-width:190px"><g transform="rotate(-90 80 80)">',l='';
+e.forEach(([k,v],i)=>{const c=CC[Math.min(i,5)],L=v/t*377;s+=`<circle cx="80" cy="80" r="60" fill="none" stroke-width="26" style="stroke:var(${c})" stroke-dasharray="${L} ${377-L}" stroke-dashoffset="${-acc}"/>`;acc+=L;
+l+=`<div><i style="background:var(${c})"></i>${esc(k)} · <b>${fmt(v)}</b> (${Math.round(v/t*100)}%)</div>`});
+return`<div class="row" style="align-items:center">${s}</g></svg><div class="leg">${l}</div></div>`}
+function model(){const d=calc(),cm=(()=>{for(let i=11;i>=0;i--)if(d.rev[i]||d.exp[i])return i;return S.year===CY?NOW.getMonth():11})(),lm=(()=>{for(let i=cm-1;i>=0;i--)if(d.rev[i]||d.exp[i])return i;return -1})(),
+rv=sum(d.rev),ex=sum(d.exp),pr=rv-ex,tax=Math.max(0,pr-S.th)*S.cp/100;
+const rec=[];for(let i=Math.max(0,cm-3);i<cm;i++)if(d.rev[i]||d.exp[i])rec.push(i);
+const fe=rec.length?sum(rec.map(i=>d.exp[i]))/rec.length:d.exp[cm];
+const fr=rec.length?sum(rec.map(i=>d.rev[i]))/rec.length:d.rev[cm];
+const lp=lm>=0?d.rev[lm]-d.exp[lm]:0,vat=d.rev[lm>=0?lm:cm]*S.vt/(100+S.vt),tres=Math.max(0,(fr-fe)*12-S.th)/12*S.cp/100;
+const keep=fe*1.1+tres+vat;return{d,cm,lm,rv,ex,pr,tax,fe,fr,lp,vat,tres,keep}}
+function tips(M){const t=[],{d,rv,ex,pr,fe,fr,cm}=M;if(!rv&&!ex)return["Add your first income and expense entries below to see your plan."];
+const c=Object.entries(d.cat).sort((a,b)=>b[1]-a[1])[0];
+if(c&&ex&&c[1]/ex>.4)t.push(`<b>${esc(c[0])}</b> takes ${Math.round(c[1]/ex*100)}% of all expenses. Review it first when you want to cut costs.`);
+if(rv&&pr/rv<.1)t.push(`Your profit margin is ${Math.round(pr/rv*100)}%. Aim for at least 10–15% by raising prices or trimming costs.`);else if(rv)t.push(`Your profit margin is ${Math.round(pr/rv*100)}%. Healthy: move part of it into savings.`);
+if(M.lm>=1&&d.exp[M.lm]>d.exp[M.lm-1]*1.1)t.push("Last month's expenses rose more than 10% over the month before. Check what changed.");
+const loss=Object.entries(d.bz).filter(([k,v])=>v.r-v.x<0).map(x=>esc(x[0]));if(loss.length)t.push(`Losing money this year: <b>${loss.join(", ")}</b>. Look at its rent, staff and stock.`);
+t.push(`Keep about <b>${fmt(M.keep)}</b> in cash next month: expected expenses ${fmt(fe)} + 10% safety buffer + tax set-aside.`);
+if(pr>0)t.push(`Save roughly <b>${fmt(pr*.15/Math.max(1,cm+1))}</b> per month (15% of average profit) as an emergency fund.`);return t}
+function render0(){const M=model(),{d}=M,mt=d.rev.map((r,i)=>[r,d.exp[i]]);
+$("#dash").innerHTML=`<div class="g g4">
+<div class="card"><div class="k">Revenue (${S.year})</div><div class="v">${fmt(M.rv)}</div></div>
+<div class="card"><div class="k">Expenses (${S.year})</div><div class="v">${fmt(M.ex)}</div></div>
+<div class="card"><div class="k">Profit (${S.year})</div><div class="v ${cl(M.pr)}">${fmt(M.pr)}</div></div>
+<div class="card"><div class="k">Estimated profit tax (${S.cp}%${S.th?` above ${fmt(S.th)}`:""})</div><div class="v">${fmt(M.tax)}</div></div></div>
+<div class="card plan"><h2>What to do next month</h2><div class="g g4" style="margin-bottom:8px">
+<div><div class="k">Last month profit (${M.lm>=0?MN[M.lm]:"–"})</div><div class="v ${cl(M.lp)}">${fmt(M.lp)}</div></div>
+<div><div class="k">This month so far (${MN[M.cm]})</div><div class="v">${fmt(d.exp[M.cm])}</div><div class="k">expenses</div></div>
+<div><div class="k">Expected expenses next month</div><div class="v">${fmt(M.fe)}</div></div>
+<div><div class="k">Cash to keep ready</div><div class="v">${fmt(M.keep)}</div></div></div>
+<ul>${tips(M).map(x=>`<li>${x}</li>`).join("")}</ul></div>
+${rcard(M)}<div class="g g2"><div class="card"><h2>Income vs expenses by month</h2>${bars(d.rev,d.exp)}<div class="note"><span style="color:var(--c2)">■</span> Income &nbsp; <span style="color:var(--c5)">■</span> Expenses</div></div>
+<div class="card"><h2>Where the money goes</h2>${donut(d.cat)}</div></div>
+<div class="card"><h2>Month by month</h2><div class="tw"><table><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Profit</th><th>Margin</th></tr>${mt.map(([r,x],i)=>`<tr><td>${MN[i]} ${S.year}</td><td>${fmt(r)}</td><td>${fmt(x)}</td><td class="${cl(r-x)}">${fmt(r-x)}</td><td>${r?Math.round((r-x)/r*100)+"%":"–"}</td></tr>`).join("")}<tr><th>Year total</th><th>${fmt(M.rv)}</th><th>${fmt(M.ex)}</th><th class="${cl(M.pr)}">${fmt(M.pr)}</th><th>${M.rv?Math.round(M.pr/M.rv*100)+"%":"–"}</th></tr></table></div></div>
+<div class="card"><h2>Year summary by business</h2><div class="tw"><table><tr><th>Business</th><th>Income</th><th>Expenses</th><th>Profit</th><th>Share of expenses</th></tr>${Object.entries(d.bz).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${fmt(v.r)}</td><td>${fmt(v.x)}</td><td class="${cl(v.r-v.x)}">${fmt(v.r-v.x)}</td><td>${M.ex?Math.round(v.x/M.ex*100)+"%":"–"}</td></tr>`).join("")||'<tr><td colspan="5">No data yet</td></tr>'}</table></div></div>${monthcards(M)}`;
+const bo=S.biz.map(b=>`<option>${esc(b)}</option>`).join("");
+$("#sel").innerHTML='<option value="all">All businesses</option>'+bo;$("#sel").value=S.sel;$("#eb").innerHTML=bo;
+$("#chips").innerHTML=S.biz.map((b,i)=>`<span class="chip">${esc(b)}<b data-i="${i}" title="Remove">×</b></span>`).join("")||'<span class="note">No businesses yet.</span>';
+const ys=new Set([CY,S.year,...S.ent.map(e=>+e.m.slice(0,4))]);$("#yr").innerHTML=[...ys].sort().map(y=>`<option>${y}</option>`).join("");$("#yr").value=S.year;
+const L=S.ent.slice().sort((a,b)=>b.m.localeCompare(a.m)||b.id-a.id).slice(0,10);
+$("#log").innerHTML=`<table><tr><th>Month</th><th>Business</th><th>Category</th><th>Amount</th><th></th></tr>${L.map(e=>`<tr><td>${esc(e.m)}</td><td>${esc(e.b)}</td><td>${esc(e.c)}</td><td class="${e.t==="i"?"good":""}">${e.t==="i"?"+":"−"}${fmt(e.a)}</td><td><button class="s" data-d="${e.id}">Delete</button></td></tr>`).join("")||'<tr><td colspan="5">No entries</td></tr>'}</table><p class="note">Showing the 10 latest entries.</p>`;save()}
+function cats(){$("#ec").innerHTML=($("#et").value==="i"?IC:XC).map(c=>`<option>${c}</option>`).join("")}
+$("#co").innerHTML=CO.map(c=>`<option>${c[0]}</option>`).join("");$("#lg").innerHTML=LG.map(l=>`<option>${l}</option>`).join("");
+$("#co").value=S.co;$("#rg").value=S.rg;$("#cu").value=S.cu;$("#vt").value=S.vt;$("#cp").value=S.cp;$("#th").value=S.th;
+$("#em").value=CY+"-"+String(NOW.getMonth()+1).padStart(2,"0");cats();
+$("#co").onchange=e=>{const c=CO.find(x=>x[0]===e.target.value);Object.assign(S,{co:c[0],cu:c[1],vt:c[2],cp:c[3],th:c[4]||0});$("#cu").value=c[1];$("#vt").value=c[2];$("#cp").value=c[3];$("#th").value=S.th;render()};
+$("#rg").oninput=e=>{S.rg=e.target.value;save()};
+$("#cu").onchange=e=>{S.cu=e.target.value.toUpperCase().trim().slice(0,3);render()};
+$("#vt").onchange=e=>{S.vt=+e.target.value||0;render()};$("#cp").onchange=e=>{S.cp=+e.target.value||0;render()};
+$("#yr").onchange=e=>{S.year=+e.target.value;render()};$("#sel").onchange=e=>{S.sel=e.target.value;render()};$("#et").onchange=cats;
+$("#ab").onclick=()=>{const n=$("#nb").value.trim();if(n&&!S.biz.includes(n)){S.biz.push(n);$("#nb").value="";render()}};
+$("#chips").onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const n=S.biz[i];S.biz.splice(i,1);S.ent=S.ent.filter(x=>x.b!==n);S.days=S.days.filter(x=>x.b!==n);delete S.pt[n];if(S.sel===n)S.sel="all";render()};
+$("#ad").onclick=()=>{const a=+$("#ea").value,m=$("#em").value,b=$("#eb").value;if(!a||!m||!b)return;S.ent.push({id:S.nid++,b,t:$("#et").value,c:$("#ec").value,m,a,d:+$("#ed").value||0,p:$("#ep").value,n:$("#en").value.trim().slice(0,60)});S.year=+m.slice(0,4);S.mon=null;$("#ea").value="";$("#en").value="";render()};
+$("#log").onclick=e=>{const d=e.target.dataset.d;if(d){S.ent=S.ent.filter(x=>x.id!=d);render()}};
+let cf=0;$("#fr").onclick=()=>{if(!cf){cf=1;$("#fr").textContent="Click again to erase everything";setTimeout(()=>{cf=0;$("#fr").textContent="Clear all data"},4000);return}cf=0;$("#fr").textContent="Clear all data";S.ent=[];S.days=[];S.pt={};S.biz=["My Business"];S.sel="all";S.demo=false;render()};
+$("#ex").onclick=async()=>{const o=$("#out"),M=model();o.textContent="Thinking...";
+let sm=null;try{sm=await claude.use("sample")}catch(e){}
+if(!sm){o.innerHTML="<b>AI explanation isn't available here.</b> Your plan above still shows what to do.";return}
+const data={country:S.co,region:S.rg,currency:S.cu,vatPct:S.vt,profitTaxPct:S.cp,year:S.year,businesses:S.sel==="all"?S.biz:[S.sel],
+monthlyRevenue:M.d.rev.map(Math.round),monthlyExpenses:M.d.exp.map(Math.round),expensesByCategory:M.d.cat,perBusiness:M.d.bz,lastMonthProfit:Math.round(M.lp),expectedNextMonthExpenses:Math.round(M.fe),suggestedCashToKeep:Math.round(M.keep),estimatedYearTax:Math.round(M.tax),thisMonthIndex:M.cm,runningCostPerDay:Math.round(rc(M.d.exp).dl),runningCostPerWeek:Math.round(rc(M.d.exp).wk),runningCostPerMonth:Math.round(rc(M.d.exp).mo),partners:S.pt};
+const p=`You are a friendly finance advisor for small business owners with several shops. Reply ONLY in ${$("#lg").value}, in very simple words, no jargon. Use these short sections with plain headings: 1) Where my money goes, 2) What to do now, 3) How much cash to keep for next month and why, 4) What to save, 5) Tax reminder (mention ${S.co}${S.rg?", "+S.rg:""} VAT/profit tax simply and say to confirm with a local accountant). Use the currency ${S.cu}. Be concise (under 250 words) and specific to the numbers. ${$("#q").value?"Also answer this question: "+$("#q").value:""}\nData (JSON): ${JSON.stringify(data)}`;
+try{await sm(p,{onText:({text})=>{o.textContent=text},cache:false})}catch(e){o.textContent=e&&e.code==="not_granted"?"Permission was declined, so the AI advisor can't run.":"The AI advisor couldn't answer right now. Please try again in a moment."}};
+const fmt2=n=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:S.cu||"USD",minimumFractionDigits:2,maximumFractionDigits:2}).format(n)}catch(e){return(S.cu||"")+" "+(+n).toFixed(2)}},nf=n=>n?(+n).toLocaleString(undefined,{maximumFractionDigits:2}):"0";
+const PC=b=>S.pt[b]||{mgr:0,list:[]},bsel=()=>S.sel==="all"?S.biz:[S.sel];
+function render(){render0();logr();pcard()}
+function bm(b,mi){const o={sale:0,pur:0,oc:0,ocd:0,ou:0,rent:0},mm=S.year+"-"+String(mi+1).padStart(2,"0");
+for(const e of S.ent){if(e.b!==b||e.m!==mm)continue;
+if(e.t==="i")o.sale+=e.a;else if(e.c==="Stock / Inventory")o.pur+=e.a;else if(e.c==="Rent")o.rent+=e.a;else if(e.p==="card")o.ocd+=e.a;else if(e.p==="cash")o.oc+=e.a;else o.ou+=e.a}
+o.net=o.sale-o.pur-o.oc-o.ocd-o.ou-o.rent;return o}
+function split(b,net){const c=PC(b),mg=Math.max(0,net)*c.mgr/100,dist=net-mg,sh={};c.list.forEach(p=>sh[p.n]=(sh[p.n]||0)+dist*p.p/100);return{mg,dist,sh}}
+function rc(x,s){let tot=0,days=0,n=0;for(let i=0;i<12;i++)if(x[i]>0){tot+=x[i]-(s?s[i]:0);n++;let dm=new Date(S.year,i+1,0).getDate();if(S.year===CY&&i===NOW.getMonth())dm=NOW.getDate();days+=dm}
+const dl=days?tot/days:0;return{dl,wk:dl*7,mo:n?tot/n:0}}
+function rcard(M){const d=M.d,a=rc(d.exp);if(!a.mo)return"";
+const row=(k,o)=>`<tr><td>${k}</td><td>${fmt(o.dl)}</td><td>${fmt(o.wk)}</td><td>${fmt(o.mo)}</td></tr>`,pb=Object.entries(d.bzm);
+return`<div class="card"><h2>Average running cost</h2><p class="sub">Per day = total cost ÷ days covered by your data. Per week = per day × 7. Per month = average of the months that have data.</p><div class="tw"><table><tr><th></th><th>Per day</th><th>Per week</th><th>Per month</th></tr>${row("All costs (including stock purchases)",a)}${d.stk.some(x=>x>0)?row("Fixed costs (without stock purchases)",rc(d.exp,d.stk)):""}${row("Average sales, for comparison",rc(d.rev))}</table></div>${pb.length>1?`<h3 style="font-size:14px;margin:14px 0 6px">By business (all costs)</h3><div class="tw"><table><tr><th>Business</th><th>Per day</th><th>Per week</th><th>Per month</th></tr>${pb.map(([k,v])=>row(esc(k),rc(v.x))).join("")}</table></div>`:""}</div>`}
+function monthcards(M){const mi=S.mon!=null?S.mon:M.cm,mm=S.year+"-"+String(mi+1).padStart(2,"0"),bs=bsel();
+const o={sale:0,pur:0,oc:0,ocd:0,ou:0,rent:0,net:0},sh={};let mg=0,ds=0;
+bs.forEach(b=>{const x=bm(b,mi);for(const k in o)o[k]+=x[k];const s=split(b,x.net);mg+=s.mg;ds+=s.dist;for(const n in s.sh)sh[n]=(sh[n]||0)+s.sh[n]});
+const gp=o.sale-o.pur,oth=o.oc+o.ocd+o.ou,ln=(k,v,c)=>v?`<tr><td>${k}</td><td class="${c||""}">${fmt2(v)}</td></tr>`:"";
+const hasP=Object.keys(sh).length;
+let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Month summary and profit sharing</h2><label class="f">Month<select id="sm">${MN.map((x,i)=>`<option value="${i}"${i===mi?" selected":""}>${x} ${S.year}</option>`).join("")}</select></label></div><div class="tw" style="margin-top:8px"><table>`
++ln("Total sale",o.sale)+ln("Total purchase (stock)",o.pur)+(o.sale||o.pur?`<tr><td>Gross profit${o.sale?` (${(gp/o.sale*100).toFixed(2)}% of sale)`:""}</td><td class="${cl(gp)}">${fmt2(gp)}</td></tr>`:"")
++ln("Other expenses paid in cash",o.oc)+ln("Other expenses paid by card / bank",o.ocd)+ln("Other expenses (not marked cash or card)",o.ou)+(oth&&(o.oc?1:0)+(o.ocd?1:0)+(o.ou?1:0)>1?ln("Total other expenses",oth):"")+ln("Rent",o.rent)
++(o.sale||oth||o.pur?`<tr><th>Net profit</th><th class="${cl(o.net)}">${fmt2(o.net)}</th></tr>`:'<tr><td colspan="2">No data for this month.</td></tr>')
++(hasP||mg?`<tr><td>Manager share</td><td>${fmt2(mg)}</td></tr><tr><td>Balance to share between partners</td><td>${fmt2(ds)}</td></tr>`+Object.entries(sh).map(([n,v])=>`<tr><td>&nbsp;&nbsp;${esc(n)}</td><td>${fmt2(v)}</td></tr>`).join(""):"")+`</table></div></div>`;
+const names=[...new Set(bs.flatMap(b=>PC(b).list.map(p=>p.n)))];
+if(names.length){const rows=[],T={net:0,mg:0,ds:0},TS={};
+for(let i=0;i<12;i++){const xs=bs.map(b=>[b,bm(b,i)]);if(!xs.some(([b,x])=>x.sale||x.net))continue;let net=0,m2=0,d2=0;const s2={};
+xs.forEach(([b,x])=>{net+=x.net;const s=split(b,x.net);m2+=s.mg;d2+=s.dist;for(const n in s.sh)s2[n]=(s2[n]||0)+s.sh[n]});
+T.net+=net;T.mg+=m2;T.ds+=d2;names.forEach(n=>TS[n]=(TS[n]||0)+(s2[n]||0));
+rows.push(`<tr><td>${MN[i]}</td><td class="${cl(net)}">${fmt2(net)}</td><td>${fmt2(m2)}</td><td>${fmt2(d2)}</td>${names.map(n=>`<td>${fmt2(s2[n]||0)}</td>`).join("")}</tr>`)}
+h+=`<div class="card"><h2>Partners' profit by month (${S.year})</h2><div class="tw"><table><tr><th>Month</th><th>Net profit</th><th>Manager</th><th>To share</th>${names.map(n=>`<th>${esc(n)}</th>`).join("")}</tr>${rows.join("")}<tr><th>Total</th><th>${fmt2(T.net)}</th><th>${fmt2(T.mg)}</th><th>${fmt2(T.ds)}</th>${names.map(n=>`<th>${fmt2(TS[n]||0)}</th>`).join("")}</tr></table></div></div>`}
+const LB=S.sel!=="all"?S.sel:S.biz.find(b=>S.days.some(x=>x.b===b&&x.m===mm)),dr=S.days.filter(x=>x.b===LB&&x.m===mm).sort((a,b)=>a.d-b.d);
+if(dr.length){const T=[0,0,0,0,0,0,0];let bad=0;
+const trs=dr.map(x=>{const ex=S.ent.filter(e=>e.b===LB&&e.m===mm&&e.d===x.d&&e.t==="e"&&e.p==="cash"&&e.c!=="Stock / Inventory"&&e.c!=="Rent"),oc=sum(ex.map(e=>e.a)),bal=x.cash+x.card;
+if(Math.abs(bal+x.pur-x.tot)>.5)bad++;[x.cash,x.card,bal,x.pur,oc,x.tot,x.stk].forEach((n,i)=>T[i]+=n);
+return`<tr><td>${x.d}-${MN[mi]}</td><td>${nf(x.cash)}</td><td>${nf(x.card)}</td><td>${nf(bal)}</td><td>${nf(x.pur)}</td><td>${nf(oc)}</td><td style="text-align:left;white-space:normal;min-width:170px">${ex.map(e=>nf(e.a)+" "+esc(e.n||e.c)).join("; ")}</td><td>${nf(x.tot)}</td><td>${nf(x.stk)}</td></tr>`}).join("");
+h+=`<div class="card"><h2>Daily ledger · ${esc(LB)} · ${MN[mi]} ${S.year}</h2><div class="tw"><table><tr><th>Date</th><th>Cash</th><th>Card</th><th>Balance</th><th>Purchase</th><th>Other exp (cash)</th><th style="text-align:left">Remarks</th><th>Total sale</th><th>Stock money</th></tr>${trs}<tr><th>Total</th><th>${nf(T[0])}</th><th>${nf(T[1])}</th><th>${nf(T[2])}</th><th>${nf(T[3])}</th><th>${nf(T[4])}</th><th></th><th>${nf(T[5])}</th><th>${nf(T[6])}</th></tr></table></div><p class="note">Amounts in ${esc(S.cu)}. ${bad?bad+" day(s) where Balance + Purchase does not equal Total sale.":"Check: Balance + Purchase = Total sale on every day ✓"}</p></div>`}
+const cd=S.ent.filter(e=>e.t==="e"&&e.p==="card"&&e.m===mm&&bs.includes(e.b));
+if(cd.length)h+=`<div class="card"><h2>Other expenses paid by card / bank · ${MN[mi]} ${S.year}</h2><div class="tw"><table><tr><th>Item</th><th>Category</th><th>Amount</th></tr>${cd.map(e=>`<tr><td>${esc(e.n||e.c)}</td><td style="text-align:left">${esc(e.c)}</td><td>${fmt2(e.a)}</td></tr>`).join("")}<tr><th>Total</th><th></th><th>${fmt2(sum(cd.map(e=>e.a)))}</th></tr></table></div></div>`;
+return h}
+function logr(){const L=S.ent.slice().sort((a,b)=>b.m.localeCompare(a.m)||(b.d||0)-(a.d||0)||b.id-a.id).slice(0,12);
+$("#log").innerHTML=`<table><tr><th>Date</th><th>Business</th><th>Category</th><th>Paid</th><th>Remark</th><th>Amount</th><th></th></tr>${L.map(e=>`<tr><td>${esc(e.m)}${e.d?"-"+String(e.d).padStart(2,"0"):""}</td><td>${esc(e.b)}</td><td>${esc(e.c)}</td><td>${esc(e.p||"")}</td><td style="text-align:left">${esc(e.n||"")}</td><td class="${e.t==="i"?"good":""}">${e.t==="i"?"+":"−"}${fmt2(e.a)}</td><td><button class="s" data-d="${e.id}">Delete</button></td></tr>`).join("")||'<tr><td colspan="7">No entries</td></tr>'}</table><p class="note">${S.ent.length} entries in total. Showing the 12 latest.</p>`}
+let PB="";const pe=()=>{if(!PB)PB=S.biz[0]||"";return S.pt[PB]=S.pt[PB]||{mgr:0,list:[]}};
+function pcard(){if(!S.biz.includes(PB))PB=S.biz[0]||"";$("#pb").innerHTML=S.biz.map(b=>`<option${b===PB?" selected":""}>${esc(b)}</option>`).join("");const c=PC(PB);$("#pm").value=c.mgr;const tp=Math.round(sum(c.list.map(p=>+p.p||0))*100)/100;
+$("#pl").innerHTML=PB?`<div class="tw"><table><tr><th>Partner</th><th>Share % of balance</th><th></th></tr>${c.list.map((p,i)=>`<tr><td><input data-i="${i}" data-k="n" value="${esc(p.n)}"></td><td><input data-i="${i}" data-k="p" type="number" step="0.01" value="${+p.p||0}" style="width:90px"></td><td><button class="s" data-r="${i}">Remove</button></td></tr>`).join("")||'<tr><td colspan="3">No partners yet</td></tr>'}</table></div><p class="note ${tp===100||!c.list.length?"":"bad"}">Total shares: ${tp}%${tp===100||!c.list.length?"":" (should be 100%)"}</p>`:""}
+$("#pb").onchange=e=>{PB=e.target.value;pcard()};
+$("#pm").onchange=e=>{pe().mgr=Math.max(0,Math.min(100,+e.target.value||0));render()};
+$("#pl").onchange=e=>{const i=e.target.dataset.i,k=e.target.dataset.k;if(i==null)return;pe().list[i][k]=k==="p"?+e.target.value||0:e.target.value.slice(0,40);render()};
+$("#pl").onclick=e=>{const r=e.target.dataset.r;if(r==null)return;pe().list.splice(r,1);render()};
+$("#pa").onclick=()=>{const n=$("#pn").value.trim(),p=+$("#pp").value;if(!n||!S.biz.length)return;pe().list.push({n:n.slice(0,40),p:p||0});$("#pn").value="";$("#pp").value="";render()};
+$("#th").onchange=e=>{S.th=+e.target.value||0;render()};
+$("#dash").onchange=e=>{if(e.target.id==="sm"){S.mon=+e.target.value;render()}};
+
+let FL=[],FN=0,BK=null;const MAXF=12,NUMK=["d","a","ic","xc","t","b","c","p","n"];
+function csv(t){const l=t.split("\n")[0],d=l.split("\t").length>1&&l.split(",").length<2?"\t":(l.split(";").length>l.split(",").length?";":",");
+const rows=[];let r=[],c="",q=false;
+for(let i=0;i<t.length;i++){const ch=t[i];
+if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+else if(ch==='"')q=true;else if(ch===d){r.push(c);c=""}
+else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";rows.push(r);r=[]}else c+=ch}
+if(c||r.length){r.push(c);rows.push(r)}return rows}
+function pdt(v,df){const P=n=>String(n).padStart(2,"0");
+if(v instanceof Date&&!isNaN(v))return[v.getFullYear()+"-"+P(v.getMonth()+1),v.getDate()];
+if(typeof v==="number"&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return[d.getUTCFullYear()+"-"+P(d.getUTCMonth()+1),d.getUTCDate()]}
+const s=String(v).trim();let m;
+if(m=s.match(/^(\d{4})[-\/.](\d{1,2})(?:[-\/.](\d{1,2}))?/))return+m[2]>=1&&+m[2]<=12?[m[1]+"-"+P(m[2]),+m[3]||0]:null;
+if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/)){const a=+m[1],b=+m[2];let y=+m[3];if(y<100)y+=2000;let mo=df?b:a,dy=df?a:b;if(a>12){mo=b;dy=a}else if(b>12){mo=a;dy=b}return mo>=1&&mo<=12?[y+"-"+P(mo),dy]:null}
+if(m=s.match(/(?:(\d{1,2})[\s,.\-]+)?([A-Za-z]{3})[a-z]*[\s,.\-]+(?:(\d{1,2})[\s,.\-]+)?(\d{4})/)){const i=MN.findIndex(x=>x.toLowerCase()===m[2].toLowerCase());if(i>=0)return[m[4]+"-"+P(i+1),+m[1]||+m[3]||0]}
+return null}
+function pn(v){if(typeof v==="number")return v;let s=String(v).trim();if(!s)return NaN;
+const neg=/^\(.*\)$/.test(s)||/^-/.test(s)||/-$/.test(s);s=s.replace(/[^0-9.,]/g,"");
+if(/,\d{1,2}$/.test(s)&&!/\.\d/.test(s))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(/,/g,"");
+const n=parseFloat(s);return neg?-n:n}
+async function aiRead(f,n,o){const sm=typeof claude==="undefined"?null:await claude.use("sample");
+if(!sm)throw Error("AI reading is not available here. Please upload a CSV or Excel file instead.");
+let text="";const imgs=[];
+const needImg=async()=>{const l=sm.limits?await sm.limits():{};if(!l||!l.images)throw Error("This file needs image reading, which is not available here. Please upload a text-based PDF, a Word file or a spreadsheet.")};
+if(/\.pdf$/.test(n)){if(!window.pdfjsLib)throw Error("The PDF reader did not load. Please try again or upload a CSV or Excel file.");
+const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+for(let i=1;i<=Math.min(pdf.numPages,30);i++){const pg=await pdf.getPage(i),tc=await pg.getTextContent();let last=null,line="";
+for(const it of tc.items){const y=Math.round(it.transform[5]);if(last!==null&&Math.abs(y-last)>3){text+=line+"\n";line=""}line+=it.str+" ";last=y}text+=line+"\n"}
+if(text.replace(/\s/g,"").length<80){text="";await needImg();
+for(let i=1;i<=Math.min(pdf.numPages,3);i++){const pg=await pdf.getPage(i),vp=pg.getViewport({scale:1.5}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;imgs.push(await new Promise(r=>cv.toBlob(r,"image/jpeg",.85)))}}}
+else if(/\.docx$/.test(n)){if(!window.mammoth)throw Error("The Word reader did not load. Please try again.");text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+else if(/\.(png|jpe?g|webp|gif)$/.test(n)){await needImg();imgs.push(f)}
+else text=await f.text();
+const p=`Extract the money records from this document (invoice, bill, receipt, bank or sales statement, report, or a daily shop ledger). Return ONLY JSON: {"business":"","rows":[{"date":"YYYY-MM-DD","business":"","category":"","type":"income"|"expense","amount":0,"pay":"cash"|"card"|"","remark":""}],"days":[{"date":"YYYY-MM-DD","cash":0,"card":0,"purchase":0,"total":0,"stock":0}],"managerPct":0,"partners":[{"name":"","pct":0}]}. Rules: amounts are positive numbers with no currency symbols; use the date in the document (if only a month is given use the 1st); category is a short word such as Rent, Salaries, Stock / Inventory, Utilities, Marketing, Transport, Repairs, Household, Card charges, Sales or Other; "business" is the shop name only if the document states it. Never include totals, subtotals, gross profit, net profit or balances as rows, so nothing is counted twice. DAILY LEDGER sheets (columns like DATE, CASH, CARD, BALANCE, PURCHASE, OTHER EXP, REMARKS, TOTAL SALE, STOCK MONEY): put one entry per day in "days" (cash, card, the PURCHASE column as purchase, TOTAL SALE as total, STOCK MONEY as stock); add one income row per day (category Sales, amount = TOTAL SALE); every remark line with an amount under OTHER EXP is an expense row with pay "cash", that day's date and the remark text; items in a separate card or bank expense list are expense rows with pay "card"; the month's total purchase and the rent are one expense row each (categories "Stock / Inventory" and "Rent") dated the last day of the month. Profit-sharing lines (manager %, partner names and their %) go in managerPct and partners and never become expense rows. Leave fields you do not find empty or 0.${text?"\n\nDOCUMENT TEXT:\n"+text.slice(0,40000):""}`;
+const res=await sm.json(p,{cache:false,...(imgs.length?{images:imgs}:{})});
+const rr=((res&&res.rows)||[]).filter(x=>x&&x.date&&+x.amount>0);
+if(!rr.length)throw Error("I could not find any transactions in this file.");
+o.ai=true;o.biz=String(res.business||"").slice(0,40);
+o.days=((res&&res.days)||[]).map(x=>{const t=x&&x.date?pdt(String(x.date),true):null;return t&&t[1]?{m:t[0],d:t[1],cash:+x.cash||0,card:+x.card||0,pur:+x.purchase||0,tot:+x.total||0,stk:+x.stock||0}:null}).filter(Boolean);
+const pl=((res&&res.partners)||[]).map(x=>({n:String(x.name||"").slice(0,40),p:+x.pct||0})).filter(x=>x.n);
+if(pl.length)o.pt={mgr:+res.managerPct||0,list:pl};
+return[["Date","Business","Category","Type","Amount","Pay","Remark"],...rr.map(x=>[String(x.date),String(x.business||o.biz||""),String(x.category||""),/inc/i.test(x.type)?"Income":"Expense",+x.amount,String(x.pay||""),String(x.remark||"")])]}
+function guess(o){const h=o.FD.h,g=re=>h.findIndex(x=>re.test(x)),ai=g(/amount|^total|^value|^sum/i),ii=g(/income|revenue|sales|credit|receipt/i),xi=g(/expense|debit|cost|spend|payment/i),sp=ai<0&&ii>=0&&xi>=0,neg=ai>=0&&o.FD.r.some(r=>pn(r[ai])<0);
+return{d:g(/date|month|period|day|time/i),a:sp?-1:ai,ic:sp?ii:-1,xc:sp?xi:-1,t:g(/^type|kind|nature|income.?expense/i),b:g(/business|shop|store|branch|outlet|location/i),c:g(/categor|head|account|item/i),p:g(/^pay|mode|method|paid/i),n:g(/remark|note|desc|narration|particular/i),rule:neg?"s":"e",df:"1",db:o.biz||S.biz[0]||"My Business"}}
+async function readFile(o){const f=o.f,n=f.name.toLowerCase();
+try{let rows;
+if(/\.xlsx?$/.test(n)){if(!window.XLSX)throw Error("The Excel reader did not load. Please save the file as CSV and upload that.");const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""})}
+else if(/\.(csv|tsv)$/.test(n))rows=csv(await f.text());
+else rows=await aiRead(f,n,o);
+rows=rows.filter(r=>r.some(v=>String(v).trim()));
+if(rows.length<2)throw Error("I could not find a table with a header row and data rows.");
+o.FD={h:rows[0].map((x,i)=>String(x).trim()||"Column "+(i+1)),r:rows.slice(1)};o.mp=guess(o);o.st="ok"}
+catch(er){o.st="x";o.msg=(er&&er.message)||"Could not read this file."}
+rf()}
+function sopt(o,k){return'<option value="-1">— none —</option>'+o.FD.h.map((x,j)=>`<option value="${j}"${o.mp[k]===j?" selected":""}>${esc(x)}</option>`).join("")}
+function fcard(o){const id=o.id,mp=o.mp,head=`<div class="row" style="justify-content:space-between;align-items:center"><b style="overflow-wrap:anywhere">${esc(o.f.name)}</b><span class="note">${o.st==="r"?"Reading…":o.st==="x"?"Problem":o.imp?"Imported":"Ready"}</span></div>`;
+if(o.st==="r")return`<div class="card" style="margin:0">${head}</div>`;
+if(o.st==="x")return`<div class="card" style="margin:0">${head}<p class="bad">${esc(o.msg)}</p><button class="s" data-a="rm" data-i="${id}">Remove</button></div>`;
+const sl=(k,l)=>`<label class="f">${l}<select data-i="${id}" data-k="${k}">${sopt(o,k)}</select></label>`,
+so=(k,l,ops)=>`<label class="f">${l}<select data-i="${id}" data-k="${k}">${ops.map(([v,t])=>`<option value="${esc(v)}"${mp[k]===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`,
+bz=[...new Set([o.biz,...S.biz,mp.db,"My Business"].filter(Boolean))],pv=o.FD.r.slice(0,o.ai?40:6);
+return`<div class="card" style="margin:0">${head}<details${o.ai?"":" open"} style="margin-top:8px"><summary class="note" style="cursor:pointer">Check how columns are matched</summary><div class="row" style="margin-top:8px">${sl("d","Date")}${sl("a","Amount")}${sl("ic","Income column")}${sl("xc","Expense column")}${sl("t","Type")}${sl("b","Business")}${sl("c","Category")}${sl("p","Paid by")}${sl("n","Remark")}${so("rule","No type column",[["s","Negative = expense"],["e","All expenses"],["i","All income"]])}${so("df","Dates are",[["1","Day first"],["0","Month first"]])}${so("db","Business if none",bz.map(b=>[b,b]))}</div></details>
+<div class="tw" style="max-height:240px;overflow:auto;margin-top:8px"><table><tr>${o.FD.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>${pv.map(r=>`<tr>${o.FD.h.map((_,j)=>`<td>${esc(r[j]??"")}</td>`).join("")}</tr>`).join("")}</table></div>
+<p class="note">${o.ai?"AI read this document, so please check the rows. ":""}Showing ${pv.length} of ${o.FD.r.length} rows${o.days&&o.days.length?`, plus ${o.days.length} daily ledger lines`:""}${o.pt?" and a profit-sharing split":""}.</p>
+<div class="row"><button data-a="imp" data-i="${id}">${o.imp?"Import again":"Import this file"}</button>${o.imp?`<button class="s" data-a="un" data-i="${id}">Remove its data</button>`:""}<button class="s" data-a="rm" data-i="${id}">Remove file</button></div>${o.imp?`<p class="good">${esc(o.imp)}</p>`:""}${o.warn?`<p class="bad">${esc(o.warn)}</p>`:""}</div>`}
+function rf(){$("#files").innerHTML=FL.map(fcard).join("")||'<p class="note">No files yet. Each file you add gets its own space here.</p>';$("#fcount").textContent=FL.length+" / "+MAXF+" files"}
+function imp(o){o.warn="";const m=o.mp,df=m.df==="1",out=[],yrs=[],nm=s=>String(s==null?"":s).trim(),pay=v=>{v=nm(v);return/card|bank|atm|visa|online/i.test(v)?"card":/cash/i.test(v)?"cash":""};let sk=0,ti=0,tx=0;
+if(m.d<0||(m.a<0&&m.ic<0&&m.xc<0)){o.warn="Choose a Date column and an Amount column (or separate Income and Expense columns).";rf();return}
+const add=(bz,ty,cat,dt,amt,py,rm)=>{bz=(bz||m.db).slice(0,40);out.push({b:bz,t:ty,c:(cat||(ty==="i"?"Sales":"Other")).slice(0,40),m:dt[0],d:dt[1]||0,a:Math.round(amt*100)/100,p:py,n:rm.slice(0,60)});if(ty==="i")ti+=amt;else tx+=amt;yrs.push(+dt[0].slice(0,4))};
+for(const r of o.FD.r.slice(0,20000)){const dt=pdt(r[m.d],df);if(!dt){sk++;continue}
+const bz=m.b>=0?nm(r[m.b]):"",cat=m.c>=0?nm(r[m.c]):"",py=m.p>=0?pay(r[m.p]):"",rm=m.n>=0?nm(r[m.n]):"";let did=false;
+if(m.ic>=0||m.xc>=0){const i1=m.ic>=0?pn(r[m.ic]):NaN,x1=m.xc>=0?pn(r[m.xc]):NaN;if(i1>0){add(bz,"i",cat,dt,i1,py,rm);did=true}if(x1>0){add(bz,"e",cat,dt,x1,py,rm);did=true}}
+if(!did&&m.a>=0){const v=pn(r[m.a]);if(v&&!isNaN(v)){let ty;
+if(m.t>=0)ty=/inc|sale|revenue|credit|receipt|deposit|\bcr\b/i.test(nm(r[m.t]))?"i":"e";else ty=m.rule==="i"?"i":m.rule==="e"?"e":(v<0?"e":"i");
+add(bz,ty,cat,dt,Math.abs(v),py,rm);did=true}}
+if(!did)sk++}
+if(!out.length){o.warn="I could not read any rows. Check the Date and Amount columns.";rf();return}
+if($("#fresh").checked){BK=JSON.parse(JSON.stringify({e:S.ent,b:S.biz,d:S.days,p:S.pt}));S.ent=[];S.biz=[];S.days=[];S.pt={};S.demo=false;$("#fresh").checked=false;
+$("#fm").innerHTML='<p class="note">Your previous data was replaced. <button class="s" id="rs">Restore previous data</button></p>'}
+S.ent=S.ent.filter(x=>x.src!==o.f.name);S.days=S.days.filter(x=>x.src!==o.f.name);
+out.forEach(x=>{x.id=S.nid++;x.src=o.f.name;S.ent.push(x);if(!S.biz.includes(x.b))S.biz.push(x.b)});
+if(!S.biz.includes(m.db))S.biz.push(m.db);
+(o.days||[]).forEach(x=>S.days.push({b:m.db,m:x.m,d:x.d,cash:x.cash,card:x.card,pur:x.pur,tot:x.tot,stk:x.stk,src:o.f.name}));
+if(o.pt&&o.pt.list.length)S.pt[m.db]={mgr:o.pt.mgr,list:o.pt.list};
+S.year=Math.max(...yrs);S.sel="all";S.mon=null;
+o.imp=`Imported ${out.length} rows${sk?` (${sk} skipped)`:""}${o.days&&o.days.length?`, ${o.days.length} daily ledger lines`:""}: income ${fmt(ti)}, expenses ${fmt(tx)}, profit ${fmt(ti-tx)}.`;
+render();rf()}
+$("#fl").onchange=async e=>{const fs=[...e.target.files];e.target.value="";const take=fs.slice(0,Math.max(0,MAXF-FL.length));
+if(fs.length>take.length)$("#fm").innerHTML=`<p class="bad">You can have up to ${MAXF} files at a time. ${fs.length-take.length} file(s) were not added. Remove some below to add more.</p>`;
+const add=take.map(f=>({id:++FN,f,st:"r"}));FL.push(...add);rf();for(const o of add)await readFile(o)};
+$("#files").onclick=e=>{const a=e.target.dataset.a,o=FL.find(x=>x.id==e.target.dataset.i);if(!a||!o)return;
+if(a==="imp")imp(o);else if(a==="un"){S.ent=S.ent.filter(x=>x.src!==o.f.name);S.days=S.days.filter(x=>x.src!==o.f.name);o.imp="";render();rf()}else if(a==="rm"){FL=FL.filter(x=>x!==o);rf()}};
+$("#files").onchange=e=>{const o=FL.find(x=>x.id==e.target.dataset.i),k=e.target.dataset.k;if(!o||!k)return;o.mp[k]=NUMK.includes(k)?+e.target.value:e.target.value};
+$("#ia").onclick=()=>{FL.filter(o=>o.st==="ok").forEach(o=>imp(o))};
+$("#fm").onclick=e=>{if(e.target.id==="rs"&&BK){S.ent=BK.e;S.biz=BK.b;S.days=BK.d;S.pt=BK.p;BK=null;$("#fm").innerHTML="";render()}};
+rf();
+
+render();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
