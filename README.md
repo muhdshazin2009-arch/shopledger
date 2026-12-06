@@ -1,4 +1,5 @@
 # ShopLedger
-Multi-shop finance planner. Open index.html or host with GitHub Pages.
+Multi-shop finance planner. Host with GitHub Pages.
 
-AI advisor and AI document reading only work inside Claude. Everything else works anywhere.
+AI reading and the AI advisor need your own AI server (worker.js on Cloudflare Workers, free plan).
+Everything else works without it.

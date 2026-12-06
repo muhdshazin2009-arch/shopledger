@@ -44,6 +44,8 @@ svg{width:100%;height:auto;display:block}.r{fill:var(--c2)}.x{fill:var(--c5)}.le
 <div class="card"><h2>4 · Upload files (up to 12 at a time)</h2><p class="sub">Choose up to 12 spreadsheets (.csv, .xlsx, .xls) or documents (.pdf, .docx, .txt, photos of bills). Each file gets its own space below with its own column check and Import button. Documents are read by AI, so check the rows first. Uploading a file with the same name again replaces what that file added before.</p>
 <div class="row" style="margin-top:10px"><input id="fl" type="file" multiple accept=".csv,.tsv,.xlsx,.xls,.pdf,.docx,.txt,.png,.jpg,.jpeg,.webp"><span id="fcount" class="note">0 / 12 files</span><label class="f" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:13px"><input type="checkbox" id="fresh"> Replace all my current data on the next import</label><button id="ia" class="s">Import all ready files</button></div><div id="fm"></div><div id="files" class="g g2" style="margin-top:12px"></div></div>
 
+<div class="card" id="aic"><h2>AI server (turns on AI reading and the advisor)</h2><p class="sub">Paste the link of your own AI server (see README). It is saved only in this browser.</p><div class="row" style="margin-top:8px"><label class="f" style="flex:1;min-width:240px">Server link<input id="aiu" placeholder="https://shopledger-ai.yourname.workers.dev"></label><button id="ais">Save</button></div><p id="aim" class="note"></p></div>
+
 <div class="card plan"><h2>5 · AI money advisor</h2><p class="sub">Get a plain explanation of where your money goes and how much to keep for next month, in your language.</p>
 <div class="row" style="margin-top:10px"><label class="f">Language<select id="lg"></select></label><label class="f" style="flex:1;min-width:200px">Ask something (optional)<input id="q" placeholder="e.g. Can I open a new shop next quarter?"></label><button id="ex">Explain my finances</button></div>
 <div id="out" dir="auto"></div><p class="note">AI explanations are guidance based on your entries, not tax or legal advice.</p></div>
@@ -130,7 +132,7 @@ $("#log").onclick=e=>{const d=e.target.dataset.d;if(d){S.ent=S.ent.filter(x=>x.i
 let cf=0;$("#fr").onclick=()=>{if(!cf){cf=1;$("#fr").textContent="Click again to erase everything";setTimeout(()=>{cf=0;$("#fr").textContent="Clear all data"},4000);return}cf=0;$("#fr").textContent="Clear all data";S.ent=[];S.days=[];S.pt={};S.biz=["My Business"];S.sel="all";S.demo=false;render()};
 $("#ex").onclick=async()=>{const o=$("#out"),M=model();o.textContent="Thinking...";
 let sm=null;try{sm=await claude.use("sample")}catch(e){}
-if(!sm){o.innerHTML="<b>AI explanation isn't available here.</b> Your plan above still shows what to do.";return}
+if(!sm){o.innerHTML="<b>AI explanation is not set up yet.</b> Add your AI server link in the AI server box. Your plan above still shows what to do.";return}
 const data={country:S.co,region:S.rg,currency:S.cu,vatPct:S.vt,profitTaxPct:S.cp,year:S.year,businesses:S.sel==="all"?S.biz:[S.sel],
 monthlyRevenue:M.d.rev.map(Math.round),monthlyExpenses:M.d.exp.map(Math.round),expensesByCategory:M.d.cat,perBusiness:M.d.bz,lastMonthProfit:Math.round(M.lp),expectedNextMonthExpenses:Math.round(M.fe),suggestedCashToKeep:Math.round(M.keep),estimatedYearTax:Math.round(M.tax),thisMonthIndex:M.cm,runningCostPerDay:Math.round(rc(M.d.exp).dl),runningCostPerWeek:Math.round(rc(M.d.exp).wk),runningCostPerMonth:Math.round(rc(M.d.exp).mo),partners:S.pt};
 const p=`You are a friendly finance advisor for small business owners with several shops. Reply ONLY in ${$("#lg").value}, in very simple words, no jargon. Use these short sections with plain headings: 1) Where my money goes, 2) What to do now, 3) How much cash to keep for next month and why, 4) What to save, 5) Tax reminder (mention ${S.co}${S.rg?", "+S.rg:""} VAT/profit tax simply and say to confirm with a local accountant). Use the currency ${S.cu}. Be concise (under 250 words) and specific to the numbers. ${$("#q").value?"Also answer this question: "+$("#q").value:""}\nData (JSON): ${JSON.stringify(data)}`;
@@ -208,7 +210,7 @@ const neg=/^\(.*\)$/.test(s)||/^-/.test(s)||/-$/.test(s);s=s.replace(/[^0-9.,]/g
 if(/,\d{1,2}$/.test(s)&&!/\.\d/.test(s))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(/,/g,"");
 const n=parseFloat(s);return neg?-n:n}
 async function aiRead(f,n,o){const sm=typeof claude==="undefined"?null:await claude.use("sample");
-if(!sm)throw Error("AI reading is not available here. Please upload a CSV or Excel file instead.");
+if(!sm)throw Error("AI reading is not set up yet. Add your AI server link in the AI server box, or upload a CSV or Excel file.");
 let text="";const imgs=[];
 const needImg=async()=>{const l=sm.limits?await sm.limits():{};if(!l||!l.images)throw Error("This file needs image reading, which is not available here. Please upload a text-based PDF, a Word file or a spreadsheet.")};
 if(/\.pdf$/.test(n)){if(!window.pdfjsLib)throw Error("The PDF reader did not load. Please try again or upload a CSV or Excel file.");
@@ -285,6 +287,18 @@ $("#ia").onclick=()=>{FL.filter(o=>o.st==="ok").forEach(o=>imp(o))};
 $("#fm").onclick=e=>{if(e.target.id==="rs"&&BK){S.ent=BK.e;S.biz=BK.b;S.days=BK.d;S.pt=BK.p;BK=null;$("#fm").innerHTML="";render()}};
 rf();
 
+const NAT=typeof claude!=="undefined";
+if(NAT)$("#aic").style.display="none";else{
+$("#aiu").value=(()=>{try{return localStorage.getItem("sl_ai")||""}catch(e){return""}})();
+$("#ais").onclick=()=>{try{localStorage.setItem("sl_ai",$("#aiu").value.trim());$("#aim").textContent=$("#aiu").value.trim()?"Saved. AI is on.":"Removed."}catch(e){$("#aim").textContent="Could not save in this browser."}};
+window.claude={use:async()=>{let u="";try{u=localStorage.getItem("sl_ai")||""}catch(e){}if(!u)return null;
+const b64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r({d:fr.result.split(",")[1],t:b.type||"image/jpeg"});fr.readAsDataURL(b)});
+const call=async(p,o)=>{const images=[];for(const b of(o&&o.images)||[])images.push(await b64(b));
+const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:p,images})});
+if(!r.ok)throw Error("The AI server returned an error ("+r.status+"). Check the server link and your API key.");const j=await r.json();return j.text||""};
+const sm=async(p,o)=>{const t=await call(p,o);if(o&&o.onText)o.onText({text:t});return t};
+sm.json=async(p,o)=>{const t=await call(p+"\n\nReturn ONLY valid JSON, no other text.",o);return JSON.parse(t.replace(/```json|```/g,"").trim())};
+sm.limits=async()=>({images:true});return sm}}}
 render();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>
